@@ -1,0 +1,86 @@
+.campus,.form-head {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(105deg,#083c48,#086866 55%,#57bbaa);
+}
+.campus {padding:60px 4%;min-height:244px}
+.scene {position:absolute;z-index:-1;right:3%;height:100%;top:0;width:57%;pointer-events:none}
+.scene svg {width:100%;height:100%;display:block}
+.form-head .scene {width:43%}
+.subject:before {display:none}
+.task svg {width:56px;height:54px;flex:none;margin-right:12px}
+.task strong {min-width:0}
+.subject,time {overflow-wrap:anywhere}
+.subject {min-width:0}
+.subjects {margin:0 0 26px}
+.subjects h2 {margin-bottom:14px;font-size:1.35rem}
+#cards {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+#cards button {display:flex;align-items:center;flex-direction:column;justify-content:center;gap:4px;padding:8px 2px 15px;color:#17344b;background:var(--tile);border-radius:14px;overflow-wrap:anywhere}
+#cards button:nth-child(1){--tile:#e1efff}
+#cards button:nth-child(2){--tile:#ffeadf}
+#cards button:nth-child(3){--tile:#eee8ff}
+#cards button:nth-child(4){--tile:#d9f3ee}
+#cards button:nth-child(5){--tile:#fff0cc}
+#cards button:nth-child(6){--tile:#ffe5ef}
+#cards svg {width:min(110px,95%);overflow:visible}
+#cards [aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--green)}
+#courseInfo {margin-top:14px;color:#134e50;font-weight:600}
+@media(max-width:1023px){
+  #cards {gap:9px}
+  #cards button {font-size:.83rem}
+  .campus {min-height:185px;padding:36px 4%}
+  .task svg {width:44px;height:44px}
+  .task:has(svg) ~ .subject {padding-left:92px}
+}
+@media(max-width:860px){
+  #cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #cards svg {width:82px}
+}
+@media(max-width:639px){
+  #cards {gap:8px}
+  #cards button {font-size:clamp(.69rem,3.1vw,.94rem);padding:6px 1px 10px;gap:1px}
+  #cards svg {width:80px;max-width:95%}
+  .subjects {margin-bottom:20px}
+  .subjects h2 {font-size:1.13rem}
+  .campus {min-height:192px;padding:20px 16px}
+  .campus h1 {font-size:1.55rem}
+  .scene {width:min(78%,335px);right:0;top:auto;bottom:4px;height:auto}
+  #summary {font-size:.86rem;max-width:50%}
+  #progress {margin-top:10px;max-width:33%}
+  .form-head .scene {width:46%;height:100%;bottom:0}
+  .task svg {width:36px;height:36px;margin-right:6px}
+  .task:has(svg) ~ :is(.subject,time) {padding-left:78px}
+  li.row {padding-inline:11px}
+  .task strong {font-size:.93rem}
+  .subject,time {font-size:.82rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .scene,#cards button,#cards svg,progress::-webkit-progress-value {transition:transform .22s ease,box-shadow .22s ease,width .35s ease}
+  .campus .scene {transform:translate(calc(var(--x,0)*1px),calc(var(--y,0)*.65px))}
+  .flight {animation:fly 3.6s ease-in-out 1}
+  #cards button:is(:focus-visible,:hover,:active) {
+    transform:perspective(520px) rotateY(calc(var(--x,0)*1deg)) rotateX(calc(var(--y,0)*-1deg)) translateY(-3px);
+    filter:drop-shadow(0 7px 5px #12385418)
+  }
+  #cards button:is(:hover,:focus-visible,:active) svg {transform:translateY(-3px) scale(1.04)}
+  #cards button:is(:hover,:focus-visible,[aria-pressed=true]) g {
+    transform-origin:center;transform-box:fill-box;
+    animation:var(--effect) .65s ease-in-out var(--delay) 1
+  }
+  .typing {--effect:type-line}
+  .signal {--effect:pulse}
+  .chart {--effect:bar-rise;transform-origin:center bottom!important}
+  .layers {--effect:lift}
+  .cube {--effect:turn}
+  .coin {--effect:spin}
+  .new-task {animation:appear .3s ease-out}
+  input:checked {animation:pop .24s ease-out}
+}
+@keyframes fly {50%{transform:translate(30px,-12px) rotate(3deg)}}
+@keyframes type-line {35%{transform:scaleX(.05);opacity:.2}}
+@keyframes pulse {45%{opacity:.1;transform:scale(1.18)}}
+@keyframes bar-rise {40%{transform:scaleY(.45)}}
+@keyframes lift {50%{transform:translateY(-9px)}}
+@keyframes turn {50%{transform:translateY(-5px) rotateY(180deg)}}
+@keyframes spin {to{transform:rotateY(360deg)}}
+@keyframes appear {from{opacity:0;transform:translateY(9px)}}
+@keyframes pop {50%{transform:scale(1.23)}}
