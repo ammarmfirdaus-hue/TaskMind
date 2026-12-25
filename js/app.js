@@ -77,15 +77,17 @@ function updateProgress() {
 function render() {
   updateProgress();
   const date = filter.value;
-  const visible = tasks.filter(t => !date || t.dueDate === date)
+  const visible = tasks.filter(t => matchesCourse(t) && (!date || t.dueDate === date))
     .sort((a,b) => a.dueDate.localeCompare(b.dueDate));
   $('dateText').textContent = date ? displayDate(date) : 'Semua tanggal';
   $('clear').hidden = !date;
   $('count').textContent = visible.length + ' tugas';
   $('labels').hidden = !visible.length;
   $('empty').hidden = visible.length > 0;
-  $('empty').querySelector('h2').textContent = date ? 'Tidak ada tugas dengan tenggat ini' : 'Belum ada tugas';
-  $('empty').querySelector('p').textContent = date ? 'Hapus filter untuk melihat semua tugas.' : 'Pilih Tambah tugas untuk mulai.';
+  $('empty').querySelector('h2').textContent = date ? 'Tidak ada tugas dengan tenggat ini' :
+    selected >= 0 ? 'Belum ada tugas untuk ' + courses[selected] : 'Belum ada tugas';
+  $('empty').querySelector('p').textContent = selected >= 0 ? 'Klik lagi ikon mata kuliah untuk melepas filter mata kuliah.' :
+    date ? 'Hapus filter untuk melihat semua tugas.' : 'Pilih Tambah tugas untuk mulai.';
   $('tasks').replaceChildren();
   for (const t of visible) {
     const row = $('item').content.firstElementChild.cloneNode(true);
@@ -167,7 +169,8 @@ form.onsubmit = event => {
   }
   if (editing) opener = Array.from($('tasks').querySelectorAll('button')).find(b => b.dataset.id === task.id) || $('add');
   closeForm();
-  $('notice').textContent = filter.value && filter.value !== dueDate
+  $('notice').textContent = !matchesCourse(task) ? 'Tugas tersimpan di mata kuliah lain.' :
+    filter.value && filter.value !== dueDate
     ? 'Tugas tersimpan di tanggal lain. Hapus filter untuk melihatnya.' : 'Tugas tersimpan.';
 };
 filter.onchange = () => {
@@ -242,8 +245,12 @@ const labels = ['Web Lanjutan','Jaringan','Statistika','SIM','PBO','Bisnis Infor
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let selected = -1;
 
+function matchesCourse(task) {
+  return selected < 0 || task.course.toLowerCase() === courses[selected].toLowerCase();
+}
+
 function showCourseInfo() {
-  const list = tasks.filter(t => t.course === courses[selected]);
+  const list = tasks.filter(matchesCourse);
   $('courseInfo').textContent = selected < 0 ? '' :
     courses[selected] + ' · ' + list.filter(t => t.completed).length + ' dari ' + list.length + ' tugas selesai';
 }
@@ -264,14 +271,15 @@ tilt(document.querySelector('.campus'), 16);
 courses.forEach((name,i) => {
   const card = document.createElement('button');
   card.type = 'button';
-  card.setAttribute('aria-label','Progres ' + name);
+  card.setAttribute('aria-label','Filter tugas dan lihat progres ' + name);
   card.setAttribute('aria-pressed','false');
   card.append(art[i].cloneNode(true), labels[i]);
   tilt(card, 14);
   card.onclick = () => {
     selected = selected === i ? -1 : i;
     Array.from($('cards').children).forEach((el,j) => el.setAttribute('aria-pressed',String(j === selected)));
-    showCourseInfo();
+    $('notice').textContent = '';
+    render();
   };
   $('cards').append(card);
 });
